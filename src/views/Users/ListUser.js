@@ -1,53 +1,44 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./ListUser.scss";
 import { useNavigate } from "react-router-dom";
 
-class ListUser extends React.Component {
-    state = {
-        ListUsers: [],
+function ListUser() {
+    const [listUsers, setListUsers] = useState([]);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            let res = await axios.get("https://reqres.in/api/users?page=1");
+            setListUsers(res && res.data && res.data.data ? res.data.data : []);
+        };
+        fetchUsers();
+    }, []);
+
+    const handleViewDetailUser = (user) => {
+        navigate(`/user/${user.id}`);
     };
 
-    async componentDidMount() {
-        let res = await axios.get("https://reqres.in/api/users?page=1");
-        this.setState({
-            ListUsers: res && res.data && res.data.data ? res.data.data : [],
-        });
-    }
-
-    handleViewDetailUser = (user) => {
-        this.props.navigate(`/user/${user.id}`);
-    };
-
-    render() {
-        let { ListUsers } = this.state;
-        return (
-            <div className="list-user-container">
-                <div className="title">Fetch all list users</div>
-                <div className="list-user-content">
-                    {ListUsers &&
-                        ListUsers.length > 0 &&
-                        ListUsers.map((item, index) => {
-                            return (
-                                <div
-                                    className="child"
-                                    key={item.id}
-                                    onClick={() =>
-                                        this.handleViewDetailUser(item)
-                                    }
-                                >
-                                    {index + 1}-{item.first_name}{" "}
-                                    {item.last_name}
-                                </div>
-                            );
-                        })}
-                </div>
+    return (
+        <div className="list-user-container">
+            <div className="title">Fetch all list users</div>
+            <div className="list-user-content">
+                {listUsers &&
+                    listUsers.length > 0 &&
+                    listUsers.map((item, index) => {
+                        return (
+                            <div
+                                className="child"
+                                key={item.id}
+                                onClick={() => handleViewDetailUser(item)}
+                            >
+                                {index + 1}-{item.first_name} {item.last_name}
+                            </div>
+                        );
+                    })}
             </div>
-        );
-    }
-}
-function ListUserWrapper() {
-    return <ListUser navigate={useNavigate()} />;
+        </div>
+    );
 }
 
-export default ListUserWrapper;
+export default ListUser;

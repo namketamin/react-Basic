@@ -1,49 +1,33 @@
-import React from "react";
+import React, { useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 
-class AddTodo extends React.Component {
-    state = {
-        title: "",
+function AddTodo(props) {
+    const [title, setTitle] = useState("");
+    const handleOnChangeTitle = (event) => {
+        setTitle(event.target.value);
     };
-    handleOnChangeTitle = (event) => {
-        this.setState({
-            title: event.target.value,
-        });
-    };
-    handleAddTodo = () => {
-        if (!this.state.title) {
+
+    const handleAddTodo = () => {
+        if (!title.trim()) {
             toast.error("Missing title todo");
 
             return;
         }
         let todo = {
-            id: Math.floor(Math.random * 10000),
-            title: this.state.title,
+            id: Math.floor(Math.random() * 10000),
+            title,
         };
-        this.props.addNewTodo(todo);
-        this.setState({
-            title: "",
-        });
+        props.addNewTodo(todo);
+        setTitle("");
     };
 
-    render() {
-        let { title } = this.state;
-        return (
-            <div className="add-todo">
-                <input
-                    type="text"
-                    value={title}
-                    onChange={(event) => this.handleOnChangeTitle(event)}
-                />
-                <button
-                    type="button"
-                    className="add"
-                    onClick={this.handleAddTodo}
-                >
-                    Add
-                </button>
-            </div>
-        );
-    }
+    return (
+        <div className="add-todo">
+            <input type="text" value={title} onChange={handleOnChangeTitle} />
+            <button type="button" className="add" onClick={handleAddTodo}>
+                Add
+            </button>
+        </div>
+    );
 }
 export default AddTodo;
